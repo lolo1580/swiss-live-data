@@ -37,6 +37,7 @@ color:var(--dim);padding:8px 10px;border-bottom:1px solid var(--line)}
 td{padding:9px 10px;border-bottom:1px solid #17242f}
 td.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;color:var(--dim)}
 .num{text-align:right;font-family:ui-monospace,Menlo,Consolas,monospace}
+td:last-child{white-space:nowrap}
 .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px}
 .ok{background:var(--ok)}.warn{background:var(--warn)}.off{background:var(--off)}
 a{color:#4da3ff;text-decoration:none}a:hover{text-decoration:underline}
