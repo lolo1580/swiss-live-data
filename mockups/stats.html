@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swiss Live Data — Maquette · Données</title>
+<link rel="stylesheet" href="assets/mockup.css">
+<style>
+  /* ---------- page Données : onglets thématiques ---------- */
+  .data-wrap { height: calc(100vh - 52px - 46px); overflow-y: auto; }
+
+  .tabs {
+    position: sticky; top: 0; z-index: 12;
+    display: flex; align-items: stretch; gap: 2px;
+    padding: 0 18px; height: 46px;
+    background: rgba(11, 17, 25, .96);
+    border-bottom: 1px solid var(--line);
+    backdrop-filter: blur(8px);
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    appearance: none; background: none; border: 0; cursor: pointer;
+    font: inherit; font-size: 12.5px; color: var(--dim);
+    padding: 0 13px; white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    display: inline-flex; align-items: center; gap: 7px;
+  }
+  .tab:hover { color: var(--txt-2); }
+  .tab[aria-selected="true"] { color: var(--txt); border-bottom-color: var(--accent); font-weight: 600; }
+  .tab .n {
+    font-family: var(--mono); font-size: 10px; color: var(--dim);
+    background: var(--panel-2); border: 1px solid var(--line-soft);
+    border-radius: 99px; padding: 1px 6px;
+  }
+  .tab[aria-selected="true"] .n { color: var(--txt-2); border-color: var(--line); }
+  .tab .dot { width: 5px; height: 5px; }
+
+  .data-body { padding: 16px 20px 48px; }
+  .panel[hidden] { display: none; }
+
+  .grid.charts { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .span-4 { grid-column: span 4; }
+  .span-6 { grid-column: span 6; }
+  .span-8 { grid-column: span 8; }
+  .span-12 { grid-column: span 12; }
+  @media (max-width: 1150px) { .span-4, .span-6, .span-8 { grid-column: span 12; } }
+
+  .chart { width: 100%; }
+  .chart-line { height: 286px; }
+  .chart-hist { height: 236px; }
+  .chart-donut { height: 196px; }
+  .chart-power { height: 196px; }
+  .chart-fresh { height: 196px; }
+
+  .donut-legend { display: grid; gap: 7px; font-size: 11.5px; margin-top: 4px; }
+  .donut-legend div { display: grid; grid-template-columns: 9px 1fr auto; align-items: center; gap: 8px; }
+  .donut-legend i { width: 9px; height: 9px; border-radius: 2px; }
+  .donut-legend span { color: var(--txt-2); }
+  .donut-legend b { font-family: var(--mono); font-weight: 600; }
+
+  .ext-table td:first-child { color: var(--txt-2); }
+  .ext-cold { color: #7fb3e8; }
+  .ext-warm { color: #e88a5a; }
+
+  /* ligne de source sous le titre de domaine */
+  .src {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    margin-top: 4px; font-size: 11px; color: var(--dim);
+  }
+  .src b { color: var(--txt-2); font-weight: 600; }
+  .src .sep { color: #33485c; }
+
+  /* bloc « à brancher » */
+  .stub {
+    border: 1px dashed #2a3d50;
+    background: rgba(19, 30, 41, .5);
+    border-radius: 10px; padding: 16px 18px;
+  }
+  .stub h3 { margin: 0 0 6px; font-size: 13px; font-weight: 600; }
+  .stub p { margin: 0 0 10px; font-size: 12px; color: var(--txt-2); line-height: 1.6; }
+  .stub ul { margin: 0; padding-left: 17px; font-size: 11.5px; color: var(--dim); line-height: 1.75; }
+  .stub .why {
+    margin-top: 11px; padding-top: 9px; border-top: 1px solid var(--line-soft);
+    font-size: 11px; color: var(--dim);
+  }
+  .stub .why b { color: var(--txt-2); font-weight: 600; }
+
+  .domains td:first-child { font-weight: 550; }
+  .domains .num { text-align: right; font-family: var(--mono); }
+
+  /* cadence : axe de premier rang, au même titre que l'état */
+  .cad {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 10.5px; padding: 2px 7px; border-radius: 99px;
+    border: 1px solid var(--line); background: var(--bg-2); color: var(--txt-2);
+    white-space: nowrap;
+  }
+  .cad i { width: 5px; height: 5px; border-radius: 50%; display: block; }
+  .cad.live i { background: #2ecc71; }
+  .cad.jour i { background: #4da3ff; }
+  .cad.sem i { background: #a78bfa; }
+  .cad.mois i { background: #f3c969; }
+  .cad.an i { background: #8ba0b5; }
+  .cads { display: flex; gap: 5px; flex-wrap: wrap; }
+  .legend-cad { display: flex; gap: 12px; flex-wrap: wrap; font-size: 11px; color: var(--dim); margin-top: 10px; }
+  .legend-cad span { display: inline-flex; align-items: center; gap: 5px; }
+  .legend-cad i { width: 5px; height: 5px; border-radius: 50%; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">SL</div>
+    <div>
+      <div class="brand-name">Swiss Live Data</div>
+      <div class="brand-sub">Données suisses, un seul poste</div>
+    </div>
+  </div>
+
+  <nav class="nav">
+    <a href="dashboard.html">Carte</a>
+    <a href="stats.html" class="active">Données</a>
+    <a href="admin.html">Administration</a>
+  </nav>
+
+  <div class="spacer"></div>
+
+  <span class="pill"><span class="dot ok"></span> figé 15:05 UTC</span>
+  <span class="clock" id="clock">--:--:-- UTC</span>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Domaines">
+  <button class="tab" role="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="true">Vue d'ensemble</button>
+  <button class="tab" role="tab" id="tab-meteo" aria-controls="panel-meteo" aria-selected="false">Météo &amp; climat <span class="n">151</span></button>
+  <button class="tab" role="tab" id="tab-mobilite" aria-controls="panel-mobilite" aria-selected="false">Mobilité <span class="n">9 258</span></button>
+  <button class="tab" role="tab" id="tab-eau" aria-controls="panel-eau" aria-selected="false">Eau <span class="dot off"></span></button>
+  <button class="tab" role="tab" id="tab-energie" aria-controls="panel-energie" aria-selected="false">Énergie <span class="dot off"></span></button>
+  <button class="tab" role="tab" id="tab-logistique" aria-controls="panel-logistique" aria-selected="false">Logistique <span class="dot off"></span></button>
+  <button class="tab" role="tab" id="tab-economie" aria-controls="panel-economie" aria-selected="false">Économie <span class="dot off"></span></button>
+  <button class="tab" role="tab" id="tab-demographie" aria-controls="panel-demographie" aria-selected="false">Démographie <span class="dot off"></span></button>
+  <button class="tab" role="tab" id="tab-infra" aria-controls="panel-infra" aria-selected="false">Infrastructures <span class="dot off"></span></button>
+  <button class="tab" role="tab" id="tab-securite" aria-controls="panel-securite" aria-selected="false">Sécurité &amp; environnement <span class="dot off"></span></button>
+</nav>
+
+<div class="data-wrap">
+
+  <!-- ============ VUE D'ENSEMBLE ============ -->
+  <section class="panel data-body" id="panel-overview" role="tabpanel" aria-labelledby="tab-overview">
+    <div class="admin-head">
+      <div>
+        <h1>Vue d'ensemble</h1>
+        <div class="src"><b>10 domaines</b><span class="sep">·</span>5 fournisseurs officiels<span class="sep">·</span>figé 14.12.2026 15:05 UTC</div>
+      </div>
+      <div class="spacer"></div>
+      <button class="btn">Exporter (CSV)</button>
+      <button class="btn primary">Rafraîchir</button>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi">
+        <div class="k">Cadences du système</div>
+        <div class="v">5</div>
+        <div class="s">live · jour · semaine · mois · an</div>
+      </div>
+      <div class="kpi">
+        <div class="k">Séries de mesures</div>
+        <div class="v" id="k-stations">—</div>
+        <div class="s" id="k-stations-sub">—</div>
+      </div>
+      <div class="kpi">
+        <div class="k">Température médiane</div>
+        <div class="v" id="k-median">—</div>
+        <div class="s" id="k-range">—</div>
+      </div>
+      <div class="kpi">
+        <div class="k">Bornes disponibles</div>
+        <div class="v" id="k-avail">—</div>
+        <div class="s" id="k-avail-sub">—</div>
+      </div>
+    </div>
+
+    <div class="grid charts" style="margin-top:12px">
+      <section class="card span-8">
+        <header>
+          <h2>Température — quatre stations</h2>
+          <span class="spacer"></span>
+          <button class="btn" onclick="go('meteo')">Ouvrir météo →</button>
+        </header>
+        <div class="body"><div class="chart chart-line" id="chart-line-main"></div></div>
+      </section>
+
+      <section class="card span-4">
+        <header><h2>Fraîcheur par cadence</h2></header>
+        <div class="body">
+          <div class="chart chart-fresh" id="chart-fresh"></div>
+          <p class="hint" style="margin:2px 0 0">Âge rapporté à la cadence attendue : 312 j sur un jeu annuel est normal.</p>
+        </div>
+      </section>
+
+      <section class="card span-12">
+        <header><h2>Domaines</h2></header>
+        <div class="body tight">
+          <table class="domains">
+            <thead><tr><th>Domaine</th><th>Sources</th><th>Cadence</th><th>État</th><th class="num">Dernière</th><th></th></tr></thead>
+            <tbody id="domains-body"></tbody>
+          </table>
+          <div class="legend-cad" style="padding:9px 13px 11px">
+            <span><i style="background:#2ecc71"></i>live — 30 s à 10 min</span>
+            <span><i style="background:#4da3ff"></i>quotidien</span>
+            <span><i style="background:#a78bfa"></i>hebdo</span>
+            <span><i style="background:#f3c969"></i>mensuel</span>
+            <span><i style="background:#8ba0b5"></i>annuel</span>
+            <span style="margin-left:auto">Un jeu annuel à 312 jours est à jour ; un flux live à 20 min ne l'est pas.</span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- ============ MÉTÉO ============ -->
+  <section class="panel data-body" id="panel-meteo" role="tabpanel" aria-labelledby="tab-meteo" hidden>
+    <div class="admin-head">
+      <div>
+        <h1>Météo &amp; climat</h1>
+        <div class="src"><b>MétéoSuisse</b><span class="sep">·</span>mesures 10 min<span class="sep">·</span>151 stations valides sur 152</div>
+      </div>
+      <div class="spacer"></div>
+      <span class="badge key">10 min</span>
+    </div>
+
+    <div class="grid charts">
+      <section class="card span-8">
+        <header><h2>Température par station — aujourd'hui</h2></header>
+        <div class="body"><div class="chart chart-line" id="chart-line"></div></div>
+      </section>
+
+      <section class="card span-4">
+        <header><h2>Distribution</h2></header>
+        <div class="body">
+          <div class="chart chart-hist" id="chart-hist"></div>
+          <p class="hint" id="hist-note" style="margin:2px 0 0"></p>
+        </div>
+      </section>
+
+      <section class="card span-6">
+        <header><h2>Extrêmes du moment</h2></header>
+        <div class="body tight">
+          <table class="ext-table">
+            <thead><tr><th>Les plus froides</th><th class="num">°C</th><th>Les plus douces</th><th class="num">°C</th></tr></thead>
+            <tbody id="extremes"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card span-6">
+        <header><h2>Périmètre du domaine</h2></header>
+        <div class="body">
+          <p class="note info">Cinq mesures sont prévues, toutes sur le même contrat : température, vent, rafales, QNH, précipitations 10 min. Cette maquette n'en charge qu'une.</p>
+          <ul style="margin:12px 0 0;padding-left:18px;color:var(--txt-2);font-size:12px;line-height:1.7">
+            <li>Séries <b>minuit → 14:10 UTC</b> : le fichier <span class="mono">t_now</span> repart de zéro chaque jour.</li>
+            <li><span class="mono">99999</span> = valeur manquante, écartée et jamais affichée.</li>
+            <li>Radar précipitations et grêle : non branché, décodage HDF5 à valider.</li>
+          </ul>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- ============ MOBILITÉ ============ -->
+  <section class="panel data-body" id="panel-mobilite" role="tabpanel" aria-labelledby="tab-mobilite" hidden>
+    <div class="admin-head">
+      <div>
+        <h1>Mobilité</h1>
+        <div class="src"><b>OFEN</b> bornes de recharge<span class="sep">·</span><b>Open Data Mobilität</b> transports publics<span class="sep">·</span><b>OFT</b> réseau ferré</div>
+      </div>
+      <div class="spacer"></div>
+      <span class="badge">partiel</span>
+    </div>
+
+    <div class="grid charts">
+      <section class="card span-4">
+        <header><h2>Bornes de recharge</h2></header>
+        <div class="body">
+          <div class="chart chart-donut" id="chart-donut"></div>
+          <div class="donut-legend" id="donut-legend"></div>
+          <p class="hint" style="margin:10px 0 0" id="donut-note"></p>
+        </div>
+      </section>
+
+      <section class="card span-4">
+        <header><h2>Puissance de charge</h2></header>
+        <div class="body">
+          <div class="chart chart-power" id="chart-power"></div>
+          <p class="hint" style="margin:2px 0 0" id="power-note"></p>
+        </div>
+      </section>
+
+      <div class="span-4">
+        <div class="stub">
+          <h3>Transports publics — clé requise</h3>
+          <p><span class="mono">OPENTRANSPORT_API_KEY</span> absente : le connecteur est désactivé, aucune requête n'est émise. Les bornes ci-contre restent alimentées, le domaine n'est donc que partiellement vide.</p>
+          <ul>
+            <li>Ponctualité par ligne et par région</li>
+            <li>Courses supprimées sur 24 h</li>
+            <li>Alertes actives par arrêt</li>
+          </ul>
+          <div class="why"><b>Limite amont :</b> aucune position de véhicule n'est publiée, seulement des retards.</div>
+        </div>
+      </div>
+
+      <div class="span-6">
+        <div class="stub">
+          <h3>Aérodromes &amp; héliports</h3>
+          <p>Liste OFAC disponible en GPKG <span class="mono">EPSG:2056</span>, non convertie à ce stade.</p>
+          <ul>
+            <li>Répartition par canton et par type</li>
+            <li>Altitude, longueur de piste</li>
+          </ul>
+          <div class="why"><b>Ce qu'il faut :</b> <span class="mono">ogr2ogr -t_srs EPSG:4326</span> dans le worker statique.</div>
+        </div>
+      </div>
+
+      <div class="span-6">
+        <div class="stub">
+          <h3>Réseau ferré</h3>
+          <p>Couche de référence disponible en WMTS uniquement — utile comme fond de carte, inexploitable en statistique.</p>
+          <ul>
+            <li>Longueur de réseau par canton</li>
+            <li>Part électrifiée</li>
+          </ul>
+          <div class="why"><b>Blocage :</b> pas de géométrie vectorielle exposée par l'API.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ONGLETS NON BRANCHÉS (rendus par JS) ============ -->
+  <section class="panel data-body" id="panel-eau" role="tabpanel" aria-labelledby="tab-eau" hidden data-stub="eau"></section>
+  <section class="panel data-body" id="panel-energie" role="tabpanel" aria-labelledby="tab-energie" hidden data-stub="energie"></section>
+  <section class="panel data-body" id="panel-logistique" role="tabpanel" aria-labelledby="tab-logistique" hidden data-stub="logistique"></section>
+  <section class="panel data-body" id="panel-economie" role="tabpanel" aria-labelledby="tab-economie" hidden data-stub="economie"></section>
+  <section class="panel data-body" id="panel-demographie" role="tabpanel" aria-labelledby="tab-demographie" hidden data-stub="demographie"></section>
+  <section class="panel data-body" id="panel-infra" role="tabpanel" aria-labelledby="tab-infra" hidden data-stub="infra"></section>
+  <section class="panel data-body" id="panel-securite" role="tabpanel" aria-labelledby="tab-securite" hidden data-stub="securite"></section>
+
+</div>
+
+<script src="assets/stats-data.js?v=5"></script>
+<script src="https://unpkg.com/echarts@5.5.1/dist/echarts.min.js"></script>
+<script>
+const S = window.STATS;
+const el = (id) => document.getElementById(id);
+const fmt = (n, d = 1) => Number(n).toFixed(d).replace('.', ',');
+const num = (n) => Number(n).toLocaleString('fr-CH');
+
+const tick = () => { el('clock').textContent = new Date().toISOString().slice(11, 19) + ' UTC'; };
+tick(); setInterval(tick, 1000);
+
+/* ================= domaines : thème → sources ================= */
+const CAD = {
+  live: { cls: 'live', label: 'live' },
+  jour: { cls: 'jour', label: 'quotidien' },
+  sem: { cls: 'sem', label: 'hebdo' },
+  mois: { cls: 'mois', label: 'mensuel' },
+  an: { cls: 'an', label: 'annuel' }
+};
+const chip = (k) => `<span class="cad ${CAD[k].cls}"><i></i>${CAD[k].label}</span>`;
+
+const DOMAINS = [
+  { key: 'meteo', label: 'Météo & climat', sources: 'MétéoSuisse', series: '151', cadence: ['live', 'jour'], state: 'ok', stateLabel: 'alimenté', last: '+5 min' },
+  { key: 'mobilite', label: 'Mobilité', sources: 'OFEN · Open Data Mobilität · OFT', series: '9 258', cadence: ['live', 'an'], state: 'warn', stateLabel: 'partiel', last: '+1 min' },
+  { key: 'eau', label: 'Eau', sources: 'OFEV', series: '197', cadence: ['live', 'jour'], state: 'off', stateLabel: 'à brancher', last: '—' },
+  { key: 'energie', label: 'Énergie', sources: 'OFEN', series: '—', cadence: ['live', 'an'], state: 'off', stateLabel: 'à brancher', last: '—' },
+  { key: 'logistique', label: 'Logistique', sources: 'OFS · OFT · OFAC', series: '—', cadence: ['an'], state: 'off', stateLabel: 'à brancher', last: '—' },
+  { key: 'economie', label: 'Économie', sources: 'OFS', series: '—', cadence: ['an'], state: 'off', stateLabel: 'à brancher', last: '—' },
+  { key: 'demographie', label: 'Démographie', sources: 'OFS', series: '—', cadence: ['an'], state: 'off', stateLabel: 'à brancher', last: '—' },
+  { key: 'infra', label: 'Infrastructures', sources: 'OFCOM · OFPP', series: '—', cadence: ['an'], state: 'off', stateLabel: 'à brancher', last: '—' },
+  { key: 'securite', label: 'Sécurité & environnement', sources: 'OFSP · OFAC · VBS', series: '—', cadence: ['jour', 'mois'], state: 'off', stateLabel: 'à brancher', last: '—' }
+];
+
+/* ================= contenu des onglets à brancher ================= */
+const STUBS = {
+  eau: {
+    title: 'Eau',
+    subtitle: 'niveaux, crues, eaux souterraines',
+    sources: ['OFEV', 'hydroweb'],
+    badge: 'à brancher',
+    blocks: [
+      {
+        h: 'Niveaux d\'eau — 197 stations',
+        p: 'Le fichier upstream est prêt (<span class="mono">hydroweb-messstationen_zustand_fr.json</span>) mais ses géométries sont en <b>EPSG:2056</b> et la reprojection n\'existe pas encore côté backend.',
+        li: ['Répartition par classe <span class="mono">quant-class</span> 1 → 5', 'Stations en crue vs étiage', 'Délai de rafraîchissement réel par station'],
+        why: '<b>Ce qu\'il faut :</b> <span class="mono">EPSG:2056 → 4326</span> (pyproj) dans le worker live.'
+      },
+      {
+        h: 'Vigilance crues — 93 polygones',
+        p: 'Zones de danger également en 2056. Le rendu choroplèthe dépend de la même reprojection.',
+        li: ['Surface par degré de danger (1 → 5)', 'Évolution des zones en alerte', 'Corrélation avec les précipitations 10 min'],
+        why: '<b>Pourquoi rien n\'est affiché :</b> une valeur inventée serait pire qu\'un onglet vide.'
+      },
+      {
+        h: 'Eaux souterraines et température des cours d\'eau',
+        p: 'Deux autres jeux OFEV vivent dans la même famille et suivront la même chaîne.',
+        li: ['Niveaux piézométriques', 'Température des rivières', 'Séries longues par station'],
+        why: '<b>Dépendance :</b> même worker, même reprojection.'
+      }
+    ]
+  },
+  energie: {
+    title: 'Énergie',
+    subtitle: 'production, consommation, lacs d\'accumulation',
+    sources: ['OFEN', 'OFEN — tableau de bord'],
+    badge: 'à brancher',
+    blocks: [
+      {
+        h: 'Production électrique — 4 jeux STAC',
+        p: 'Production, éolien, nucléaire et ouvrages d\'accumulation sont disponibles en GPKG <span class="mono">EPSG:2056</span>.',
+        li: ['Puissance installée par filière (MW)', 'Nombre d\'installations par canton', 'Part de chaque filière'],
+        why: '<b>Ce qu\'il faut :</b> <span class="mono">ogr2ogr</span> dans l\'image, puis lire le nom de la colonne de puissance dans le schéma GPKG.'
+      },
+      {
+        h: 'Télémétrie nationale',
+        p: 'Remplissage des lacs d\'accumulation, production et consommation nationales. Le tableau de bord de l\'OFEN n\'expose pas d\'API JSON annoncée : la source doit être confirmée avant d\'afficher la moindre valeur.',
+        li: ['Taux de remplissage des lacs', 'Production et consommation', 'Tendance 24 h par filière'],
+        why: '<b>Règle appliquée :</b> <span class="mono">/api/v1/energy/overview</span> renvoie l\'état des sources, jamais un zéro trompeur.'
+      },
+      {
+        h: 'Bornes de recharge',
+        p: 'Volontairement classées dans <b>Mobilité</b> : ce sont des infrastructures de déplacement, pas de production.',
+        li: ['Disponibilité, puissance, statuts', 'Couverture par canton'],
+        why: '<b>Voir :</b> onglet Mobilité.'
+      }
+    ]
+  },
+  logistique: {
+    title: 'Logistique',
+    subtitle: 'fret, ports rhénans, trafic marchandises',
+    sources: ['OFS', 'OFT', 'OFAC'],
+    badge: 'à brancher',
+    blocks: [
+      {
+        h: 'Trafic marchandises ferroviaire',
+        p: 'L\'OFS publie des séries annuelles par type de marchandise et par corridor, en CSV / JSON-stat via le portail de diffusion.',
+        li: ['Tonnage par type de marchandise', 'Part rail / route', 'Évolution sur 10 ans'],
+        why: '<b>Source :</b> <span class="mono">dam-api.bfs.admin.ch</span>, asset <span class="mono">rel="master"</span>.'
+      },
+      {
+        h: 'Ports rhénans de Bâle',
+        p: 'Tonnes manutentionnées par port et par an, publiées par l\'OFS.',
+        li: ['Volume par port', 'Répartition import / export', 'Part des conteneurs'],
+        why: '<b>Source :</b> même portail, série distincte.'
+      },
+      {
+        h: 'Fret aérien',
+        p: 'Tonnage par aéroport, publié par l\'OFAC dans les statistiques de trafic.',
+        li: ['Tonnage par aéroport', 'Fret vs passagers', 'Évolution annuelle'],
+        why: '<b>Limite :</b> granularité annuelle, pas de temps réel.'
+      }
+    ]
+  },
+  economie: {
+    title: 'Économie',
+    subtitle: 'emploi, entreprises, finances cantonales',
+    sources: ['OFS'],
+    badge: 'à brancher',
+    blocks: [
+      {
+        h: 'Emploi et établissements',
+        p: 'Statistique structurelle des entreprises, par commune et par branche économique.',
+        li: ['Emplois par secteur NOGA', 'Nombre d\'établissements', 'Taux de croissance annuel'],
+        why: '<b>Clé de jointure :</b> <span class="mono">BFS_NR</span>, commune.'
+      },
+      {
+        h: 'Finances publiques',
+        p: 'Comptes des cantons et des communes : recettes, dépenses, dette.',
+        li: ['Recettes et dépenses par fonction', 'Dette par habitant', 'Comparaison intercantonale'],
+        why: '<b>Cache :</b> 12 h, comme les autres indicateurs structurels.'
+      },
+      {
+        h: 'Valeur ajoutée',
+        p: 'Produit intérieur brut cantonal et par branche.',
+        li: ['PIB par canton', 'PIB par habitant', 'Part de l\'industrie'],
+        why: '<b>Attention :</b> séries révisées — afficher l\'année de référence, jamais une moyenne implicite.'
+      }
+    ]
+  },
+  demographie: {
+    title: 'Démographie',
+    subtitle: 'population, âge, ménages',
+    sources: ['OFS'],
+    badge: 'à brancher',
+    blocks: [
+      {
+        h: 'Population par commune',
+        p: 'Jointure des indicateurs OFS avec les géométries <span class="mono">swissboundaries3d</span> sur <span class="mono">BFS_NR</span>.',
+        li: ['Population et évolution annuelle', 'Densité', 'Classement par canton'],
+        why: '<b>Premier domaine non géographique :</b> mêmes séries, même fraîcheur, aucune carte.'
+      },
+      {
+        h: 'Structure par âge',
+        p: 'Pyramide des âges par canton, séries annuelles.',
+        li: ['Pyramide des âges', 'Indice de vieillissement', 'Part des moins de 20 ans'],
+        why: '<b>Rendu :</b> barres divergentes, pas de carte.'
+      },
+      {
+        h: 'Ménages et logements',
+        p: 'Taille des ménages, statut d\'occupation, vacance.',
+        li: ['Taille moyenne des ménages', 'Taux de vacance', 'Propriétaires vs locataires'],
+        why: '<b>Dépendance :</b> même clé communale.'
+      }
+    ]
+  },
+  infra: {
+    title: 'Infrastructures',
+    subtitle: 'télécoms, points de rencontre, réseaux techniques',
+    sources: ['OFCOM', 'OFPP'],
+    badge: 'à brancher',
+    blocks: [
+      {
+        h: 'Antennes mobiles — 26,7 Mo',
+        p: 'Fichier JSON en <span class="mono">EPSG:2056</span> et volumineux : la page ne peut pas l\'afficher brut, d\'où une décimation par palier de zoom côté backend.',
+        li: ['Répartition par technologie (2G → 5G)', 'Couverture par canton', 'Puissance d\'émission par opérateur'],
+        why: '<b>Ce qu\'il faut :</b> pré-agrégation serveur, jamais de téléchargement navigateur.'
+      },
+      {
+        h: 'Faisceaux hertziens',
+        p: 'Liaisons point à point, géométries en 2056.',
+        li: ['Nombre de liaisons par opérateur', 'Longueur cumulée', 'Densité par région'],
+        why: '<b>Source :</b> STAC <span class="mono">richtfunkverbindungen_2056.json</span> (0,6 Mo).'
+      },
+      {
+        h: 'Points de rencontre d\'urgence',
+        p: '1,4 Mo, un point par PRU, géométries en 2056.',
+        li: ['PRU par canton et par commune', 'Délai d\'ouverture annoncé', 'Couverture rapportée à la population'],
+        why: '<b>Croisement :</b> avec la démographie sur <span class="mono">BFS_NR</span> — premier vrai croisement inter-domaines.'
+      }
+    ]
+  },
+  securite: {
+    title: 'Sécurité & environnement',
+    subtitle: 'radioactivité, obstacles aériens, avis de tir',
+    sources: ['OFSP', 'OFAC', 'Armée suisse'],
+    badge: 'à brancher',
+    blocks: [
+      {
+        h: 'Radioactivité atmosphérique',
+        p: 'Mesures par station et par nucléide, fichier CSV déjà en WGS84 (0,1 Mo).',
+        li: ['Concentration par nucléide', 'Stations actives', 'Écart à la normale'],
+        why: '<b>Source :</b> <span class="mono">radioaktivitaet-atmosphaere_2056.csv</span> — déjà exploitable.'
+      },
+      {
+        h: 'Obstacles aériens',
+        p: 'Le KML pèse 410 Mo décompressé : extraction en flux obligatoire, ou rendu WMS sans statistique.',
+        li: ['Hauteur par région', 'Obstacles au-dessus de 100 m', 'Évolution du catalogue'],
+        why: '<b>Arbitrage :</b> option désactivée par défaut (<span class="mono">SLD_ENABLE_OBSTACLE_VECTOR</span>).'
+      },
+      {
+        h: 'Avis de tir',
+        p: 'Zones et jours de tir publiés quotidiennement par l\'Armée.',
+        li: ['Zones actives aujourd\'hui', 'Jours de tir les plus fréquents', 'Durée cumulée d\'occupation'],
+        why: '<b>Source :</b> <span class="mono">schiessanzeigen.csv</span> (0,3 Mo) + géométries FileGDB.'
+      }
+    ]
+  }
+};
+
+/* ================= rendu de la vue d'ensemble ================= */
+el('domains-body').innerHTML = DOMAINS.map(d => `
+  <tr>
+    <td>${d.label}</td>
+    <td class="id">${d.sources}</td>
+    <td><span class="cads">${d.cadence.map(chip).join('')}</span></td>
+    <td><span class="state ${d.state}"><span class="dot ${d.state}"></span>${d.stateLabel}</span></td>
+    <td class="num" style="color:var(--txt-2)">${d.last}</td>
+    <td style="text-align:right"><button class="btn" onclick="go('${d.key}')">Ouvrir →</button></td>
+  </tr>`).join('');
+
+/* ================= rendu des onglets à brancher ================= */
+document.querySelectorAll('[data-stub]').forEach(section => {
+  const cfg = STUBS[section.dataset.stub];
+  if (!cfg) return;
+  section.innerHTML = `
+    <div class="admin-head">
+      <div>
+        <h1>${cfg.title}</h1>
+        <div class="src"><b>${cfg.sources.join('</b><span class="sep">·</span><b>')}</b><span class="sep">·</span>${cfg.subtitle}</div>
+      </div>
+      <div class="spacer"></div>
+      <span class="badge">${cfg.badge}</span>
+    </div>
+    <div class="grid charts">
+      ${cfg.blocks.map(b => `
+        <div class="span-4">
+          <div class="stub">
+            <h3>${b.h}</h3>
+            <p>${b.p}</p>
+            <ul>${b.li.map(x => `<li>${x}</li>`).join('')}</ul>
+            <div class="why">${b.why}</div>
+          </div>
+        </div>`).join('')}
+    </div>`;
+});
+
+/* ================= graphiques ================= */
+const TXT = '#a9bccd', DIM = '#71879b', GRID = '#182634', LINE = '#223243';
+const SERIES_COLORS = ['#7fb3e8', '#8ad5b0', '#f3c969', '#e88a5a'];
+const STATUS_COLORS = { Available: '#2ecc71', Occupied: '#f5a524', Unknown: '#71879b', OutOfService: '#ef4444' };
+const STATUS_LABELS = { Available: 'Disponible', Occupied: 'Occupée', Unknown: 'Inconnu', OutOfService: 'Hors service' };
+const baseText = { color: TXT, fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace', fontSize: 10.5 };
+const tooltip = {
+  backgroundColor: 'rgba(15,23,32,.96)', borderColor: LINE, borderWidth: 1, padding: [7, 10],
+  textStyle: { color: '#e8eff7', fontSize: 11.5, fontFamily: 'system-ui, sans-serif' },
+  extraCssText: 'border-radius:8px;box-shadow:0 10px 24px rgba(0,0,0,.45);'
+};
+const axisCommon = {
+  axisLine: { lineStyle: { color: LINE } }, axisTick: { show: false },
+  axisLabel: { color: DIM, fontSize: 10, fontFamily: baseText.fontFamily },
+  splitLine: { lineStyle: { color: GRID, type: 'dashed' } }
+};
+const instances = [];
+function make(id, option) {
+  const dom = el(id);
+  if (!dom) return null;
+  const existing = echarts.getInstanceByDom(dom);
+  if (existing) { existing.setOption(option, true); existing.resize(); return existing; }
+  const c = echarts.init(dom, null, { renderer: 'canvas' });
+  c.setOption(option);
+  instances.push(c);
+  return c;
+}
+
+const totalB = S.meta.chargers;
+const avail = (S.status.find(s => s.k === 'Available') || { n: 0 }).n;
+const times = S.series[0].points.map(p => p.t);
+
+/* KPI */
+if (el('k-stations')) {
+  el('k-stations').textContent = S.stations_valid;
+  el('k-stations-sub').textContent = `${S.stations_raw} stations publiées · ${S.sentinels} sentinelle écartée`;
+  el('k-median').textContent = fmt(S.median_c) + ' °C';
+  el('k-range').textContent = `min ${fmt(S.min_c)} °C · max ${fmt(S.max_c)} °C`;
+  el('k-avail').textContent = Math.round(avail / totalB * 100) + ' %';
+  el('k-avail-sub').textContent = `${num(avail)} sur ${num(totalB)} bornes`;
+}
+
+function lineOption() {
+  return {
+    animationDuration: 700,
+    grid: { left: 6, right: 10, top: 18, bottom: 36, containLabel: true },
+    tooltip: { ...tooltip, trigger: 'axis', axisPointer: { type: 'line', lineStyle: { color: '#33485c', width: 1 } }, valueFormatter: (v) => fmt(v) + ' °C' },
+    legend: {
+      type: 'scroll', bottom: 0, left: 0, icon: 'roundRect', itemWidth: 10, itemHeight: 3, itemGap: 16,
+      pageIconColor: '#8ba0b5', pageIconInactiveColor: '#405260', pageTextStyle: { color: '#71879b' },
+      textStyle: { color: TXT, fontSize: 10.5, fontFamily: baseText.fontFamily },
+      formatter: (name) => {
+        const pts = S.series.find(s => s.name === name).points;
+        return `${name} · ${fmt(pts[pts.length - 1].v)}°`;
+      }
+    },
+    xAxis: {
+      type: 'category', boundaryGap: false, data: times, ...axisCommon, splitLine: { show: false },
+      axisLabel: { ...axisCommon.axisLabel, interval: (i, v) => v.endsWith(':00') && Number(v.slice(0, 2)) % 3 === 0 }
+    },
+    yAxis: { type: 'value', ...axisCommon, axisLine: { show: false }, axisLabel: { ...axisCommon.axisLabel, formatter: '{value}°' } },
+    series: S.series.map((s, i) => ({
+      name: s.name, type: 'line', smooth: false, symbol: 'none',
+      lineStyle: { width: 1.8 }, itemStyle: { color: SERIES_COLORS[i % SERIES_COLORS.length] },
+      emphasis: { focus: 'series', lineStyle: { width: 2.6 } },
+      data: s.points.map(p => p.v)
+    }))
+  };
+}
+
+function histOption() {
+  const HIST_COLORS = ['#3b4cc0', '#5b7fd4', '#7fb3e8', '#8ad5b0', '#c8e07a', '#f3c969', '#e88a5a'];
+  return {
+    animationDuration: 600,
+    grid: { left: 4, right: 34, top: 6, bottom: 4, containLabel: true },
+    tooltip: { ...tooltip, trigger: 'item', valueFormatter: (v) => v + ' stations' },
+    xAxis: { type: 'value', ...axisCommon, axisLabel: { show: false }, splitLine: { show: false }, axisLine: { show: false } },
+    yAxis: {
+      type: 'category', data: S.hist.map(h => h.label), inverse: true,
+      axisLine: { show: false }, axisTick: { show: false },
+      axisLabel: { color: DIM, fontSize: 10, fontFamily: baseText.fontFamily }
+    },
+    series: [{
+      type: 'bar', barWidth: 12,
+      data: S.hist.map((h, i) => ({ value: h.n, itemStyle: { color: HIST_COLORS[i], borderRadius: [0, 3, 3, 0] } })),
+      label: { show: true, position: 'right', distance: 7, color: TXT, fontSize: 10.5, fontFamily: baseText.fontFamily }
+    }]
+  };
+}
+
+function donutOption() {
+  return {
+    animationDuration: 700,
+    tooltip: { ...tooltip, trigger: 'item', formatter: '{b} : {c} ({d}%)' },
+    title: {
+      text: Math.round(avail / totalB * 100) + '%', subtext: 'DISPONIBLE',
+      left: 'center', top: 'center',
+      textStyle: { color: '#e8eff7', fontSize: 19, fontWeight: 600, fontFamily: baseText.fontFamily },
+      subtextStyle: { color: DIM, fontSize: 9, fontFamily: baseText.fontFamily }, itemGap: 2
+    },
+    series: [{
+      type: 'pie', radius: ['62%', '86%'], center: ['50%', '50%'],
+      avoidLabelOverlap: false, label: { show: false }, labelLine: { show: false },
+      itemStyle: { borderColor: '#0f1720', borderWidth: 2 },
+      emphasis: { scale: true, scaleSize: 3 },
+      data: S.status.map(s => ({ name: STATUS_LABELS[s.k] || s.k, value: s.n, itemStyle: { color: STATUS_COLORS[s.k] || '#55697d' } }))
+    }]
+  };
+}
+
+function powerOption() {
+  return {
+    animationDuration: 600,
+    grid: { left: 4, right: 6, top: 22, bottom: 4, containLabel: true },
+    tooltip: { ...tooltip, trigger: 'item', valueFormatter: (v) => v + ' bornes' },
+    xAxis: {
+      type: 'category', data: S.power.map(p => p.label.replace(' kW', '')),
+      axisLine: { lineStyle: { color: LINE } }, axisTick: { show: false },
+      axisLabel: { color: DIM, fontSize: 9.5, fontFamily: baseText.fontFamily }
+    },
+    yAxis: { type: 'value', ...axisCommon, axisLine: { show: false }, axisLabel: { show: false } },
+    series: [{
+      type: 'bar', barWidth: '46%',
+      itemStyle: {
+        borderRadius: [4, 4, 0, 0],
+        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: '#5cb3ff' }, { offset: 1, color: '#2b6ea8' }])
+      },
+      label: { show: true, position: 'top', distance: 4, color: TXT, fontSize: 10.5, fontFamily: baseText.fontFamily },
+      data: S.power.map(p => p.n)
+    }]
+  };
+}
+
+function freshOption() {
+  const fresh = S.freshness.slice().reverse();
+  const data = fresh.map(f => {
+    if (f.age === null) {
+      return { value: 100, itemStyle: { color: '#1c2a37', borderRadius: [0, 3, 3, 0] }, label: { color: '#55697d' } };
+    }
+    const ratio = f.age / f.target;
+    const warnAt = f.cadence === 'live' ? 0.9 : 1;
+    const color = ratio > warnAt ? '#f5a524' : '#2ecc71';
+    return {
+      value: +(Math.min(ratio, 1) * 100).toFixed(1),
+      itemStyle: { color, borderRadius: [0, 3, 3, 0] },
+      label: { color: ratio > warnAt ? '#f5a524' : '#a9bccd' }
+    };
+  });
+  return {
+    animationDuration: 600,
+    grid: { left: 4, right: 76, top: 4, bottom: 4, containLabel: true },
+    tooltip: {
+      ...tooltip, trigger: 'item',
+      formatter: (p) => {
+        const f = fresh[p.dataIndex];
+        return f.age === null ? `<b>${f.name}</b><br>désactivé — aucune requête`
+          : `<b>${f.name}</b><br>âge ${f.age} ${f.unit} · cadence ${f.target} ${f.unit}`;
+      }
+    },
+    xAxis: { type: 'value', max: 100, show: false },
+    yAxis: {
+      type: 'category', data: fresh.map(f => f.name),
+      axisLine: { show: false }, axisTick: { show: false },
+      axisLabel: { color: DIM, fontSize: 10, fontFamily: baseText.fontFamily }
+    },
+    series: [{
+      type: 'bar', barWidth: 9, showBackground: true,
+      backgroundStyle: { color: '#131f2b', borderRadius: [0, 3, 3, 0] },
+      data,
+      label: {
+        show: true, position: 'right', distance: 8, fontSize: 10, fontFamily: baseText.fontFamily,
+        formatter: (p) => { const f = fresh[p.dataIndex]; return f.age === null ? 'désactivé' : `+${f.age} ${f.unit}`; }
+      }
+    }]
+  };
+}
+
+/* ================= onglets ================= */
+const BUILDS = {
+  overview: () => { make('chart-line-main', lineOption()); make('chart-fresh', freshOption()); },
+  meteo: () => {
+    make('chart-line', lineOption());
+    make('chart-hist', histOption());
+    el('hist-note').textContent = `${S.hist.reduce((a, h) => a + h.n, 0)} stations valides · classes MétéoSuisse par pas de 5 °C`;
+    const rows = Math.max(S.extremes.cold.length, S.extremes.warm.length);
+    el('extremes').innerHTML = Array.from({ length: rows }, (_, i) => {
+      const c = S.extremes.cold[i] || {}, w = S.extremes.warm[i] || {};
+      return `<tr><td>${c.n || ''}</td><td class="num ext-cold">${c.v !== undefined ? fmt(c.v) : ''}</td>
+      <td>${w.n || ''}</td><td class="num ext-warm">${w.v !== undefined ? fmt(w.v) : ''}</td></tr>`;
+    }).join('');
+  },
+  mobilite: () => {
+    make('chart-donut', donutOption());
+    make('chart-power', powerOption());
+    el('donut-legend').innerHTML = S.status.map(s => `
+      <div><i style="background:${STATUS_COLORS[s.k] || '#55697d'}"></i>
+      <span>${STATUS_LABELS[s.k] || s.k}</span><b>${num(s.n)}</b></div>`).join('');
+    el('donut-note').textContent = `${num(totalB)} points de charge · fichier upstream complet`;
+    el('power-note').textContent = `${num(S.power_known)} bornes avec puissance exploitable · ${num(totalB - S.power_known)} sans valeur (exclues, pas comptées à 0)`;
+  }
+};
+
+let current = null;
+function go(name) {
+  const target = el('tab-' + name);
+  const panel = el('panel-' + name);
+  if (!target || !panel) return;
+  document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', String(t === target)));
+  document.querySelectorAll('.panel').forEach(p => { p.hidden = p !== panel; });
+  current = name;
+  if (location.hash.slice(1) !== name) history.replaceState(null, '', '#' + name);
+  BUILDS[name] && BUILDS[name]();
+  requestAnimationFrame(() => instances.forEach(c => c.resize()));
+}
+document.querySelectorAll('.tab').forEach(t => {
+  t.addEventListener('click', () => go(t.id.replace('tab-', '')));
+  t.addEventListener('keydown', (e) => {
+    const tabs = [...document.querySelectorAll('.tab')];
+    const i = tabs.indexOf(t);
+    if (e.key === 'ArrowRight') { e.preventDefault(); const n = tabs[(i + 1) % tabs.length]; n.focus(); n.click(); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); const n = tabs[(i - 1 + tabs.length) % tabs.length]; n.focus(); n.click(); }
+  });
+});
+
+window.addEventListener('hashchange', () => {
+  const n = location.hash.slice(1) || 'overview';
+  if (n !== current && (BUILDS[n] || STUBS[n] || n === 'overview')) go(n);
+});
+
+const start = location.hash.slice(1) || 'overview';
+go((BUILDS[start] || STUBS[start] || start === 'overview') ? start : 'overview');
+
+let rt;
+window.addEventListener('resize', () => {
+  clearTimeout(rt);
+  rt = setTimeout(() => instances.forEach(c => c.resize()), 120);
+});
+</script>
+</body>
+</html>

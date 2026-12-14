@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swiss Live Data — Maquette · Administration</title>
+<link rel="stylesheet" href="assets/mockup.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">SL</div>
+    <div>
+      <div class="brand-name">Swiss Live Data</div>
+      <div class="brand-sub">Operations Dashboard</div>
+    </div>
+  </div>
+
+  <nav class="nav">
+    <a href="dashboard.html">Carte</a>
+    <a href="stats.html">Données</a>
+    <a href="admin.html" class="active">Administration</a>
+  </nav>
+
+  <div class="spacer"></div>
+
+  <span class="pill"><span class="dot off"></span> 2 connecteurs désactivés</span>
+  <span class="clock" id="clock">--:--:-- UTC</span>
+</header>
+
+<div class="admin-wrap">
+
+  <div class="admin-head">
+    <div>
+      <h1>Administration</h1>
+      <p>Connecteurs, cache, clés et journal — maquette, valeurs illustratives</p>
+    </div>
+    <div class="spacer"></div>
+    <button class="btn">Exporter l'état (JSON)</button>
+    <button class="btn primary">Relancer tous les cycles</button>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi">
+      <div class="k">Connecteurs</div>
+      <div class="v">5 / 7</div>
+      <div class="s"><span class="state warn"><span class="dot warn"></span>1 en retard</span> · <span class="state off">2 désactivés</span></div>
+    </div>
+    <div class="kpi">
+      <div class="k">Fraîcheur médiane</div>
+      <div class="v">2 m 10</div>
+      <div class="s">cible 5 min · pire : Hydrologie +7 min</div>
+    </div>
+    <div class="kpi">
+      <div class="k">Cache</div>
+      <div class="v">96,4 %</div>
+      <div class="s">4 812 clés · 38 Mo</div>
+    </div>
+    <div class="kpi">
+      <div class="k">Upstream 24 h</div>
+      <div class="v">1 946</div>
+      <div class="s">dont 1 412 conditionnelles (304)</div>
+    </div>
+  </div>
+
+  <div class="grid cols-2">
+
+    <!-- connecteurs -->
+    <section class="card">
+      <header>
+        <h2>Connecteurs</h2>
+        <span class="spacer"></span>
+        <span class="badge key">maquette</span>
+      </header>
+      <div class="body tight">
+
+        <div class="conn">
+          <div>
+            <div class="name">MétéoSuisse — mesures 10 min</div>
+            <div class="id">ch.meteoschweiz.messwerte-* · geojson</div>
+            <div class="meta"><span>toutes les 300 s</span><span>TTL 900 s</span><span>152 points</span><span>15:05:12</span></div>
+          </div>
+          <div class="right"><span class="state ok"><span class="dot ok"></span>ok</span><button class="btn">Forcer</button></div>
+        </div>
+
+        <div class="conn">
+          <div>
+            <div class="name">Hydroweb — niveaux d'eau</div>
+            <div class="id">ch.bafu.hydroweb-messstationen_zustand</div>
+            <div class="meta"><span>toutes les 300 s</span><span>TTL 900 s</span><span>197 points</span><span>14:58:02</span></div>
+          </div>
+          <div class="right"><span class="state warn"><span class="dot warn"></span>retard +7 min</span><button class="btn">Forcer</button></div>
+        </div>
+
+        <div class="conn">
+          <div>
+            <div class="name">Bornes de recharge (OFEN)</div>
+            <div class="id">ch.bfe.ladestellen-elektromobilitaet</div>
+            <div class="meta"><span>toutes les 120 s</span><span>TTL statique 24 h</span><span>9 258 points</span><span>15:04:40</span></div>
+          </div>
+          <div class="right"><span class="state ok"><span class="dot ok"></span>ok</span><button class="btn">Forcer</button></div>
+        </div>
+
+        <div class="conn">
+          <div>
+            <div class="name">Production électrique (OFEN)</div>
+            <div class="id">STAC · 4 collections ch.bfe.*</div>
+            <div class="meta"><span>quotidien 03:30 UTC</span><span>TTL 26 h</span><span>GPKG → 4326</span></div>
+          </div>
+          <div class="right"><span class="state ok"><span class="dot ok"></span>ok</span><button class="btn">Forcer</button></div>
+        </div>
+
+        <div class="conn">
+          <div>
+            <div class="name">Choroplèthes OFS</div>
+            <div class="id">dam-api.bfs.admin.ch · jointure BFS_NR</div>
+            <div class="meta"><span>toutes les 12 h</span><span>TTL 43 200 s</span><span>2 121 communes</span></div>
+          </div>
+          <div class="right"><span class="state ok"><span class="dot ok"></span>ok</span><button class="btn">Forcer</button></div>
+        </div>
+
+        <div class="conn">
+          <div>
+            <div class="name">Transports publics — GTFS-RT</div>
+            <div class="id">opentransportdata.swiss · /la/gtfs-rt</div>
+            <div class="meta"><span>plancher 30 s</span><span>limite 2 req/min</span><span>0 requête émise</span></div>
+          </div>
+          <div class="right">
+            <span class="state off"><span class="dot off"></span>disabled</span>
+            <span class="mono" style="font-size:10.5px;color:#71879b">missing_key</span>
+          </div>
+        </div>
+
+        <div class="conn">
+          <div>
+            <div class="name">Radar précipitations (HDF5)</div>
+            <div class="id">ch.meteoschweiz.ogd-radar-precip</div>
+            <div class="meta"><span>5 min</span><span>spike de décodage non validé</span></div>
+          </div>
+          <div class="right"><span class="state off"><span class="dot off"></span>désactivé</span></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- clés -->
+    <section class="card">
+      <header><h2>Clés &amp; secrets</h2></header>
+      <div class="body">
+        <p class="note">Un connecteur dont la clé est absente reste <b>désactivé</b> : aucune requête, aucune tâche planifiée. Aucune clé par défaut ni clé de test upstream n'est utilisée.</p>
+
+        <div class="field" style="margin-top:12px">
+          <label for="k1">OPENTRANSPORT_API_KEY</label>
+          <input class="input" id="k1" value="" placeholder="non renseignée" disabled>
+          <div class="hint"><span class="state off"><span class="dot off"></span>absente</span> — GTFS-RT et SIRI-SX resteront inactifs jusqu'à saisie.</div>
+        </div>
+
+        <div class="field">
+          <label for="k2">SLD_INGEST_TOKEN</label>
+          <input class="input" id="k2" value="••••••••••••••••••••4f2a" disabled>
+          <div class="hint"><span class="state ok"><span class="dot ok"></span>renseignée</span> — ingestion des flux locaux (ADS-B, métriques).</div>
+        </div>
+
+        <div class="field">
+          <label for="k3">SLD_HTTP_USER_AGENT</label>
+          <input class="input" id="k3" value="SwissLiveData/1.0 (+https://…)" disabled>
+          <div class="hint">Exigé par geo.admin.ch et opentransportdata.swiss.</div>
+        </div>
+
+        <p class="note info">Les clés sont lues côté backend uniquement : jamais exposées par l'API, jamais écrites dans le journal.</p>
+      </div>
+    </section>
+
+    <!-- cache -->
+    <section class="card">
+      <header>
+        <h2>Cache Valkey</h2>
+        <span class="spacer"></span>
+        <button class="btn">Purger les tuiles</button>
+      </header>
+      <div class="body tight">
+        <table>
+          <thead><tr><th>Famille</th><th>Clés</th><th class="num">Objets</th><th class="num">TTL</th><th class="num">Hit</th></tr></thead>
+          <tbody>
+            <tr><td>Live météo</td><td class="id">sld:layer:meteo.*</td><td class="num">5</td><td class="num">900 s</td><td class="num">99,1 %</td></tr>
+            <tr><td>Live hydrologie</td><td class="id">sld:layer:hydro.*</td><td class="num">2</td><td class="num">900 s</td><td class="num">98,4 %</td></tr>
+            <tr><td>Bornes statique</td><td class="id">sld:layer:charging.static</td><td class="num">1</td><td class="num">24 h</td><td class="num">99,9 %</td></tr>
+            <tr><td>Bornes statut</td><td class="id">sld:layer:charging.status</td><td class="num">1</td><td class="num">360 s</td><td class="num">97,2 %</td></tr>
+            <tr><td>Statique STAC</td><td class="id">sld:layer:{bazl,bakom,babs}.*</td><td class="num">7</td><td class="num">26 h</td><td class="num">99,6 %</td></tr>
+            <tr><td>Choroplèthes OFS</td><td class="id">sld:layer:ofs.*</td><td class="num">3</td><td class="num">12 h</td><td class="num">95,0 %</td></tr>
+            <tr><td>Tuiles WMTS</td><td class="id">sld:tile:wmts:*</td><td class="num">4 640</td><td class="num">7 j</td><td class="num">93,8 %</td></tr>
+            <tr><td>Tuiles WMS</td><td class="id">sld:tile:wms:*</td><td class="num">153</td><td class="num">24 h</td><td class="num">91,2 %</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- sources -->
+    <section class="card">
+      <header><h2>Sources &amp; licences</h2></header>
+      <div class="body tight">
+        <table>
+          <thead><tr><th>Source</th><th>Usage</th><th>Attribution</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">wmts.geo.admin.ch</td><td>fonds de carte</td><td>© swisstopo</td></tr>
+            <tr><td class="mono">data.geo.admin.ch</td><td>GeoJSON live, STAC</td><td>MétéoSuisse · OFEV · OFAC · OFCOM · OFPP</td></tr>
+            <tr><td class="mono">wms.geo.admin.ch</td><td>calques raster</td><td>OFAC · OFCOM · OFSP</td></tr>
+            <tr><td class="mono">dam-api.bfs.admin.ch</td><td>indicateurs OFS</td><td>© OFS</td></tr>
+            <tr><td class="mono">opentransportdata.swiss</td><td>GTFS-RT, SIRI-SX</td><td>© Open Data Plattform Mobilität Schweiz</td></tr>
+            <tr><td class="mono">energiedashboard.ch</td><td>télémétrie énergie</td><td>source non confirmée — aucune valeur affichée</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- journal -->
+    <section class="card">
+      <header>
+        <h2>Journal</h2>
+        <span class="spacer"></span>
+        <span class="badge key">INFO</span>
+      </header>
+      <div class="body">
+        <pre class="log"><span class="t">15:05:12</span> <span class="lvl-ok">OK  </span> meteo      cycle 412 · 152 features · 171 Ko · 1,4 s
+<span class="t">15:05:13</span> <span class="lvl-ok">OK  </span> sse        publish update layer=meteo.pool gen=412 listeners=2
+<span class="t">15:04:41</span> <span class="lvl-ok">OK  </span> charging   statut 9 258 · 4 statuts · power_kw extrait 8 612/9 258
+<span class="t">15:04:40</span> <span class="lvl-inf">INF </span> charging   conditional GET → 200 (0,8 Mo gzip)
+<span class="t">14:58:02</span> <span class="lvl-warn">WARN</span> hydro      upstream 504 · dernier état conservé · stale=true
+<span class="t">14:58:02</span> <span class="lvl-inf">INF </span> hydro      retry dans 60 s (1/3)
+<span class="t">14:52:00</span> <span class="lvl-inf">INF </span> transit    connecteur désactivé (missing_key) · 0 requête émise
+<span class="t">14:40:11</span> <span class="lvl-ok">OK  </span> stac       flugplaetze 304 · cache conservé
+<span class="t">14:31:07</span> <span class="lvl-inf">INF </span> ofs        jointure 2 121 communes · unmatched=0</pre>
+      </div>
+    </section>
+
+    <!-- flux locaux -->
+    <section class="card">
+      <header><h2>Flux locaux (extensibilité)</h2></header>
+      <div class="body">
+        <p class="note info">Un flux local se branche sans toucher au cœur : une entrée dans <span class="mono">feeds.yaml</span>, un normaliseur, une légende.</p>
+
+        <div class="field" style="margin-top:12px">
+          <label>Point d'ingestion</label>
+          <input class="input" value="POST /api/ingest/adsb.local" disabled>
+          <div class="hint">En-tête <span class="mono">X-Ingest-Token</span> obligatoire · 2 Mo max · 422 si payload invalide</div>
+        </div>
+
+        <table>
+          <thead><tr><th>Flux</th><th>Type</th><th class="num">Intervalle</th><th class="num">Dernier</th><th>État</th></tr></thead>
+          <tbody>
+            <tr><td class="id">adsb.local</td><td>local_push</td><td class="num">1 s</td><td class="num">—</td><td><span class="state off"><span class="dot off"></span>inactif</span></td></tr>
+            <tr><td class="id">metrics.local</td><td>local_poll</td><td class="num">15 s</td><td class="num">—</td><td><span class="state off"><span class="dot off"></span>inactif</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<script>
+const tick = () => {
+  document.getElementById('clock').textContent = new Date().toISOString().slice(11, 19) + ' UTC';
+};
+tick(); setInterval(tick, 1000);
+</script>
+</body>
+</html>

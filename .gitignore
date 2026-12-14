@@ -1,0 +1,25 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# --- secrets & config locale ---
+.env
+.env.local
+*.pem
+*.key
+
+# --- artefacts ---
+.superpowers/
+.playwright-mcp/
+node_modules/
+frontend/dist/
+*.log
+.DS_Store

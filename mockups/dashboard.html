@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swiss Live Data — Maquette · Dashboard</title>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.0.0/dist/maplibre-gl.css">
+<link rel="stylesheet" href="assets/mockup.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">SL</div>
+    <div>
+      <div class="brand-name">Swiss Live Data</div>
+      <div class="brand-sub">Operations Dashboard</div>
+    </div>
+  </div>
+
+  <nav class="nav">
+    <a href="dashboard.html" class="active">Carte</a>
+    <a href="stats.html">Données</a>
+    <a href="admin.html">Administration</a>
+  </nav>
+
+  <div class="spacer"></div>
+
+  <span class="pill"><span class="dot ok"></span> SSE <b>#412</b></span>
+  <span class="clock" id="clock">--:--:-- UTC</span>
+</header>
+
+<div class="shell">
+  <aside class="sidebar">
+    <div class="side-head">
+      <h2>Couches</h2>
+      <span class="count">23 disponibles</span>
+    </div>
+
+    <details class="cat" open>
+      <summary>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 6l6 6-6 6"/></svg>
+        <span class="cat-title">Fonds de carte</span>
+        <span class="cat-meta">3</span>
+      </summary>
+      <div class="layer">
+        <span class="sw on" data-basemap="pixel" role="switch" aria-checked="true" tabindex="0"></span>
+        <span class="layer-name">Carte nationale<small>ch.swisstopo.pixelkarte-farbe</small></span>
+        <span class="layer-right"><span class="dot ok"></span></span>
+      </div>
+      <div class="layer">
+        <span class="sw" data-basemap="swissimage" role="switch" aria-checked="false" tabindex="0"></span>
+        <span class="layer-name">SWISSIMAGE<small>ch.swisstopo.swissimage</small></span>
+        <span class="layer-right"></span>
+      </div>
+      <div class="layer">
+        <span class="sw" data-basemap="icao" role="switch" aria-checked="false" tabindex="0"></span>
+        <span class="layer-name">Carte aéronautique OACI<small>ch.bazl.luftfahrtkarten-icao</small></span>
+        <span class="layer-right"></span>
+      </div>
+    </details>
+
+    <details class="cat" open>
+      <summary>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 6l6 6-6 6"/></svg>
+        <span class="cat-title">Météo Live</span>
+        <span class="cat-meta">5</span>
+      </summary>
+      <div class="layer">
+        <span class="sw on" data-layer="meteo" role="switch" aria-checked="true" tabindex="0"></span>
+        <span class="layer-name">Température 2 m<small>ch.meteoschweiz.messwerte-lufttemperatur-10min</small></span>
+        <span class="layer-right"><span class="metric" id="m-meteo">152</span><span class="dot ok"></span></span>
+      </div>
+      <div class="layer">
+        <span class="sw" data-layer="wind" role="switch" aria-checked="false" tabindex="0"></span>
+        <span class="layer-name">Vitesse du vent<small>ch.meteoschweiz.messwerte-windgeschwindigkeit-kmh-10min</small></span>
+        <span class="layer-right"><span class="metric">—</span></span>
+      </div>
+      <div class="layer">
+        <span class="sw" data-layer="gust" role="switch" aria-checked="false" tabindex="0"></span>
+        <span class="layer-name">Rafales 1 s<small>ch.meteoschweiz.messwerte-wind-boeenspitze-kmh-10min</small></span>
+        <span class="layer-right"><span class="metric">—</span></span>
+      </div>
+      <div class="layer">
+        <span class="sw" data-layer="qnh" role="switch" aria-checked="false" tabindex="0"></span>
+        <span class="layer-name">Pression QNH<small>ch.meteoschweiz.messwerte-luftdruck-qnh-10min</small></span>
+        <span class="layer-right"><span class="metric">—</span></span>
+      </div>
+      <div class="layer">
+        <span class="sw" data-layer="rain" role="switch" aria-checked="false" tabindex="0"></span>
+        <span class="layer-name">Précipitations 10 min<small>ch.meteoschweiz.messwerte-niederschlag-10min</small></span>
+        <span class="layer-right"><span class="metric">—</span></span>
+      </div>
+    </details>
+
+    <details class="cat" open>
+      <summary>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 6l6 6-6 6"/></svg>
+        <span class="cat-title">Transports publics</span>
+        <span class="cat-meta">3</span>
+      </summary>
+      <div class="layer off">
+        <span class="sw locked" role="switch" aria-checked="false" aria-disabled="true"></span>
+        <span class="layer-name">Retards par arrêt<small>GTFS-RT · /la/gtfs-rt</small></span>
+        <span class="layer-right"><span class="badge">Clé API requise</span></span>
+      </div>
+      <div class="layer off">
+        <span class="sw locked" role="switch" aria-checked="false" aria-disabled="true"></span>
+        <span class="layer-name">Alertes réseau<small>SIRI-SX · /la/siri-sx</small></span>
+        <span class="layer-right"><span class="badge">Clé API requise</span></span>
+      </div>
+      <div class="layer">
+        <span class="sw" data-layer="rail" role="switch" aria-checked="false" tabindex="0"></span>
+        <span class="layer-name">Réseau ferré<small>ch.bav.schienennetz (WMTS)</small></span>
+        <span class="layer-right"><span class="dot off"></span></span>
+      </div>
+    </details>
+
+    <details class="cat">
+      <summary>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 6l6 6-6 6"/></svg>
+        <span class="cat-title">Aéronautique &amp; Défense</span>
+        <span class="cat-meta">4</span>
+      </summary>
+      <div class="layer">
+        <span class="sw" data-layer="airfields" role="switch" aria-checked="false" tabindex="0"></span>
+        <span class="layer-name">Aérodromes &amp; héliports<small>ch.bazl.flugplaetze-heliports</small></span>
+        <span class="layer-right"><span class="dot ok"></span></span>
+      </div>
+      <div class="layer">
+        <span class="sw" data-layer="obstacles" role="switch" aria-checked="false" tabindex="0"></span>
+        <span class="layer-name">Obstacles aériens<small>ch.bazl.luftfahrthindernis</small></span>
+        <span class="layer-right"><span class="dot off"></span></span>
+      </div>
+      <div class="layer">
+        <span class="sw" data-layer="shooting" role="switch" aria-checked="false" tabindex="0"></span>
+        <span class="layer-name">Avis de tir<small>ch.vbs.schiessanzeigen</small></span>
+        <span class="layer-right"><span class="dot off"></span></span>
+      </div>
+      <div class="layer">
+        <span class="sw" data-layer="radioactivity" role="switch" aria-checked="false" tabindex="0"></span>
+        <span class="layer-name">Radioactivité<small>ch.bag.radioaktivitaet-atmosphaere</small></span>
+        <span class="layer-right"><span class="dot off"></span></span>
+      </div>
+    </details>
+
+    <details class="cat">
+      <summary>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 6l6 6-6 6"/></svg>
+        <span class="cat-title">Hydrologie &amp; Infrastructures</span>
+        <span class="cat-meta">5</span>
+      </summary>
+      <div class="layer">
+        <span class="sw" data-layer="hydro" role="switch" aria-checked="false" tabindex="0"></span>
+        <span class="layer-name">Niveaux d'eau<small>ch.bafu.hydroweb-messstationen_zustand</small></span>
+        <span class="layer-right"><span class="dot ok"></span></span>
+      </div>
+      <div class="layer">
+        <span class="sw" data-layer="flood" role="switch" aria-checked="false" tabindex="0"></span>
+        <span class="layer-name">Vigilance crues<small>ch.bafu.hydroweb-warnkarte_national</small></span>
+        <span class="layer-right"><span class="dot ok"></span></span>
+      </div>
+      <div class="layer">
+        <span class="sw" data-layer="mobile" role="switch" aria-checked="false" tabindex="0"></span>
+        <span class="layer-name">Antennes mobiles<small>ch.bakom.standorte-mobilfunkanlagen</small></span>
+        <span class="layer-right"><span class="dot ok"></span></span>
+      </div>
+      <div class="layer">
+        <span class="sw" data-layer="microwave" role="switch" aria-checked="false" tabindex="0"></span>
+        <span class="layer-name">Faisceaux hertziens<small>ch.bakom.richtfunkverbindungen</small></span>
+        <span class="layer-right"><span class="dot ok"></span></span>
+      </div>
+      <div class="layer">
+        <span class="sw" data-layer="erp" role="switch" aria-checked="false" tabindex="0"></span>
+        <span class="layer-name">Points de rencontre d'urgence<small>ch.babs.notfalltreffpunkte</small></span>
+        <span class="layer-right"><span class="dot ok"></span></span>
+      </div>
+    </details>
+
+    <details class="cat" open>
+      <summary>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 6l6 6-6 6"/></svg>
+        <span class="cat-title">Énergie &amp; Mobilité</span>
+        <span class="cat-meta">3</span>
+      </summary>
+      <div class="layer off">
+        <span class="sw" data-layer="charging" role="switch" aria-checked="false" tabindex="0"></span>
+        <span class="layer-name">Bornes de recharge<small>ch.bfe.ladestellen-elektromobilitaet</small></span>
+        <span class="layer-right"><span class="metric" id="m-charging">280</span><span class="dot ok"></span></span>
+      </div>
+      <div class="layer">
+        <span class="sw" data-layer="production" role="switch" aria-checked="false" tabindex="0"></span>
+        <span class="layer-name">Production électrique<small>ch.bfe.elektrizitaetsproduktionsanlagen</small></span>
+        <span class="layer-right"><span class="dot ok"></span></span>
+      </div>
+      <div class="layer">
+        <span class="sw" data-layer="stats" role="switch" aria-checked="false" tabindex="0"></span>
+        <span class="layer-name">Choroplèthes OFS<small>jointure BFS_NR · TTL 12 h</small></span>
+        <span class="layer-right"><span class="dot ok"></span></span>
+      </div>
+    </details>
+  </aside>
+
+  <main class="stage">
+    <div id="map"></div>
+
+    <div class="overlay-top">
+      <div class="scale-card">
+        <b id="active">2</b> couches actives · zoom <b id="zoom">7.4</b> · <b id="center">46.80 / 8.23</b>
+      </div>
+      <div class="notice">
+        Maquette statique — météo (152 stations) et bornes (280 points) sont des données <b>réelles figées au 14.12.2026 15:05 UTC</b>.
+        Les autres couches sont représentées sans données.
+      </div>
+    </div>
+
+    <div class="legend" id="legend">
+      <div class="legend-head"><b>Température 2 m</b><span>°C</span></div>
+      <div class="legend-body">
+        <div class="ramp" id="ramp"></div>
+      </div>
+      <div class="legend-foot"><span>Mesure 14:00 UTC</span><span>reçu 15:05</span></div>
+    </div>
+
+    <div class="telemetry">
+      <h3>Télémétrie énergie</h3>
+      <dl>
+        <dt>Remplissage lacs</dt><dd>—</dd>
+        <dt>Production</dt><dd>—</dd>
+        <dt>Consommation</dt><dd>—</dd>
+      </dl>
+      <div class="legend-foot"><span>source à confirmer</span><span class="badge key">indisponible</span></div>
+    </div>
+  </main>
+</div>
+
+<footer class="statusbar">
+  <span class="chip"><span class="dot ok"></span> Météo <b>152</b> <span class="age">+5 min</span></span>
+  <span class="chip"><span class="dot ok"></span> Bornes <b>9 258</b> <span class="age">+40 s</span></span>
+  <span class="chip warn"><span class="dot warn"></span> Hydrologie <b>197</b> <span class="age">+7 min</span></span>
+  <span class="chip off"><span class="dot off"></span> Transports <b>clé requise</b></span>
+  <span class="chip off"><span class="dot off"></span> Radar <b>désactivé</b></span>
+  <span class="status-right">
+    <span>SSE #412</span>
+    <span id="clock2">--:--:-- UTC</span>
+  </span>
+</footer>
+
+<script src="assets/mock-data.js"></script>
+<script type="module">
+import * as maplibregl from 'https://unpkg.com/maplibre-gl@6.0.0/dist/maplibre-gl.mjs';
+
+const D = window.MOCK_DATA;
+
+/* ---- horloge ---- */
+const tick = () => {
+  const s = new Date().toISOString().slice(11, 19) + ' UTC';
+  document.getElementById('clock').textContent = s;
+  const c2 = document.getElementById('clock2');
+  if (c2) c2.textContent = s;
+};
+tick(); setInterval(tick, 1000);
+
+/* ---- fonds de carte WMTS 3857 ---- */
+const BASEMAPS = {
+  pixel: { id: 'ch.swisstopo.pixelkarte-farbe', ext: 'jpeg' },
+  swissimage: { id: 'ch.swisstopo.swissimage', ext: 'jpeg' },
+  icao: { id: 'ch.bazl.luftfahrtkarten-icao', ext: 'png' }
+};
+const wmts = (l) => `https://wmts.geo.admin.ch/1.0.0/${l.id}/default/current/3857/{z}/{x}/{y}.${l.ext}`;
+
+const meteoFC = {
+  type: 'FeatureCollection',
+  features: D.meteo.map(s => ({
+    type: 'Feature',
+    geometry: { type: 'Point', coordinates: s.c },
+    properties: { name: s.n, id: s.id, v: s.v, ts: s.ts }
+  }))
+};
+
+const chargingFC = {
+  type: 'FeatureCollection',
+  features: D.charging.map(s => ({
+    type: 'Feature',
+    geometry: { type: 'Point', coordinates: s.c },
+    properties: { id: s.id, status: s.s, kw: s.kw }
+  }))
+};
+
+/* ---- rampe de température (classes officielles par pas de 5 °C) ---- */
+const TEMP_CLASSES = [
+  { max: -10, color: '#3b4cc0', label: '< -10' },
+  { max: -5, color: '#5b7fd4', label: '-10 … -5' },
+  { max: 0, color: '#7fb3e8', label: '-5 … 0' },
+  { max: 5, color: '#8ad5b0', label: '0 … 5' },
+  { max: 10, color: '#c8e07a', label: '5 … 10' },
+  { max: 15, color: '#f3c969', label: '10 … 15' },
+  { max: 99, color: '#e88a5a', label: '> 15' }
+];
+document.getElementById('ramp').innerHTML = TEMP_CLASSES
+  .map(c => `<i style="background:${c.color}"></i><span>${c.label}</span>`).join('');
+
+const tempColor = ['step', ['get', 'v'],
+  TEMP_CLASSES[0].color, TEMP_CLASSES[0].max,
+  TEMP_CLASSES[1].color, TEMP_CLASSES[1].max,
+  TEMP_CLASSES[2].color, TEMP_CLASSES[2].max,
+  TEMP_CLASSES[3].color, TEMP_CLASSES[3].max,
+  TEMP_CLASSES[4].color, TEMP_CLASSES[4].max,
+  TEMP_CLASSES[5].color, TEMP_CLASSES[5].max,
+  TEMP_CLASSES[6].color];
+
+const STATUS_COLORS = {
+  Available: '#2ecc71', Occupied: '#f5a524', Unknown: '#71879b', OutOfService: '#ef4444'
+};
+
+const map = new maplibregl.Map({
+  container: 'map',
+  style: {
+    version: 8,
+    sources: {
+      base: { type: 'raster', tiles: [wmts(BASEMAPS.pixel)], tileSize: 256, maxzoom: 18, attribution: '© swisstopo' },
+      meteo: { type: 'geojson', data: meteoFC },
+      charging: { type: 'geojson', data: chargingFC }
+    },
+    layers: [
+      { id: 'bg', type: 'background', paint: { 'background-color': '#080d13' } },
+      {
+        id: 'base', type: 'raster', source: 'base',
+        paint: {
+          'raster-saturation': -0.72,
+          'raster-contrast': 0.12,
+          'raster-brightness-max': 0.55,
+          'raster-brightness-min': 0.03
+        }
+      },
+      {
+        id: 'charging-dot', type: 'circle', source: 'charging',
+        layout: { visibility: 'none' },
+        paint: {
+          'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, 2.2, 10, 4.5, 14, 6],
+          'circle-color': ['match', ['get', 'status'],
+            'Available', STATUS_COLORS.Available,
+            'Occupied', STATUS_COLORS.Occupied,
+            'OutOfService', STATUS_COLORS.OutOfService,
+            STATUS_COLORS.Unknown],
+          'circle-opacity': 0.85,
+          'circle-stroke-width': 0.6,
+          'circle-stroke-color': '#04080c'
+        }
+      },
+      {
+        id: 'meteo-halo', type: 'circle', source: 'meteo',
+        paint: {
+          'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, 9, 10, 14],
+          'circle-color': tempColor,
+          'circle-opacity': 0.18
+        }
+      },
+      {
+        id: 'meteo-dot', type: 'circle', source: 'meteo',
+        paint: {
+          'circle-radius': ['interpolate', ['linear'], ['zoom'], 6, 4, 10, 6, 14, 8],
+          'circle-color': tempColor,
+          'circle-stroke-width': 1,
+          'circle-stroke-color': 'rgba(6,10,14,.85)'
+        }
+      },
+      {
+        id: 'meteo-label', type: 'symbol', source: 'meteo', minzoom: 8.2,
+        layout: {
+          'text-field': ['concat', ['to-string', ['get', 'v']], '°'],
+          'text-size': 10.5,
+          'text-offset': [0, 1.5],
+          'text-anchor': 'top',
+          'text-font': ['Noto Sans Regular']
+        },
+        paint: { 'text-color': '#dbe7f3', 'text-halo-color': 'rgba(4,8,12,.9)', 'text-halo-width': 1.4 }
+      }
+    ]
+  },
+  bounds: [[5.95, 45.82], [10.49, 47.81]],
+  fitBoundsOptions: { padding: 24 },
+  attributionControl: { compact: true }
+});
+
+window.__map = map;
+map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+
+map.on('load', () => {
+  document.querySelector('.map-fallback')?.remove();
+  updateScale();
+});
+
+/* ---- popups ---- */
+function meteoPopup(p, coords) {
+  const ts = new Date(p.ts);
+  const ageMin = Math.round((new Date('2026-12-14T15:05:00Z') - ts) / 60000);
+  return new maplibregl.Popup({ closeButton: true, offset: 12 })
+    .setLngLat(coords)
+    .setHTML(`
+      <div class="pop-head"><b>${p.name}</b><span>${p.id}</span></div>
+      <div class="pop-body" style="grid-template-columns:1fr;padding-bottom:2px">
+        <div class="pop-val">${Number(p.v).toFixed(1)}<small>°C</small></div>
+      </div>
+      <dl class="pop-body">
+        <dt>Mesure</dt><dd>${ts.toISOString().slice(11, 16)} UTC</dd>
+        <dt>Âge</dt><dd>+${ageMin} min</dd>
+        <dt>Source</dt><dd>MétéoSuisse</dd>
+      </dl>
+      <div class="pop-foot">reçu 15:05 UTC · SSE #412</div>`)
+    .addTo(map);
+}
+
+function chargingPopup(p, coords) {
+  const c = STATUS_COLORS[p.status] || STATUS_COLORS.Unknown;
+  return new maplibregl.Popup({ closeButton: true, offset: 10 })
+    .setLngLat(coords)
+    .setHTML(`
+      <div class="pop-head"><b>Borne de recharge</b><span>${p.id}</span></div>
+      <div class="pop-body" style="grid-template-columns:1fr;padding-bottom:2px">
+        <div class="pop-val" style="color:${c}">${p.status}</div>
+      </div>
+      <dl class="pop-body">
+        <dt>Puissance</dt><dd>${p.kw ? p.kw + ' kW' : '—'}</dd>
+        <dt>Source</dt><dd>OFEN</dd>
+      </dl>
+      <div class="pop-foot">mesure +40 s · SSE #412</div>`)
+    .addTo(map);
+}
+
+map.on('click', 'meteo-dot', (e) => meteoPopup(e.features[0].properties, e.features[0].geometry.coordinates));
+map.on('click', 'charging-dot', (e) => chargingPopup(e.features[0].properties, e.features[0].geometry.coordinates));
+
+/* helpers de démonstration (captures) */
+window.__demo = {
+  meteo(name = 'Bern') {
+    const f = meteoFC.features.find(x => x.properties.name.toLowerCase().includes(name.toLowerCase())) || meteoFC.features[0];
+    map.jumpTo({ center: f.geometry.coordinates, zoom: 9 });
+    meteoPopup(f.properties, f.geometry.coordinates);
+  },
+  charging(i = 0) {
+    const f = chargingFC.features[i];
+    map.jumpTo({ center: f.geometry.coordinates, zoom: 11.5 });
+    if (map.getLayer('charging-dot')) map.setLayoutProperty('charging-dot', 'visibility', 'visible');
+    chargingPopup(f.properties, f.geometry.coordinates);
+  }
+};
+
+for (const id of ['meteo-dot', 'charging-dot']) {
+  map.on('mouseenter', id, () => { map.getCanvas().style.cursor = 'pointer'; });
+  map.on('mouseleave', id, () => { map.getCanvas().style.cursor = ''; });
+}
+
+/* ---- zoom / centre dans le bandeau ---- */
+function updateScale() {
+  const c = map.getCenter();
+  document.getElementById('zoom').textContent = map.getZoom().toFixed(1);
+  document.getElementById('center').textContent = `${c.lat.toFixed(2)} / ${c.lng.toFixed(2)}`;
+}
+map.on('move', updateScale);
+
+/* ---- interrupteurs ---- */
+const layerMap = {
+  meteo: ['meteo-halo', 'meteo-dot', 'meteo-label'],
+  charging: ['charging-dot']
+};
+
+function setVisible(key, on) {
+  for (const id of (layerMap[key] || [])) {
+    if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
+  }
+}
+
+document.querySelectorAll('.sw[data-layer]').forEach((el) => {
+  const key = el.dataset.layer;
+  const row = el.closest('.layer');
+  const toggle = () => {
+    const on = !el.classList.contains('on');
+    el.classList.toggle('on', on);
+    el.setAttribute('aria-checked', String(on));
+    row.classList.toggle('off', !on);
+    setVisible(key, on);
+    refreshActive();
+  };
+  el.addEventListener('click', toggle);
+  el.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(); } });
+});
+
+/* fonds exclusifs */
+document.querySelectorAll('.sw[data-basemap]').forEach((el) => {
+  el.addEventListener('click', () => {
+    document.querySelectorAll('.sw[data-basemap]').forEach(o => {
+      o.classList.remove('on'); o.setAttribute('aria-checked', 'false');
+    });
+    el.classList.add('on'); el.setAttribute('aria-checked', 'true');
+    const b = BASEMAPS[el.dataset.basemap];
+    map.getSource('base').setTiles([wmts(b)]);
+  });
+});
+
+/* ---- compteur de couches actives ---- */
+function refreshActive() {
+  const n = document.querySelectorAll('.sw[data-layer].on').length + 1; // + fond de carte
+  document.getElementById('active').textContent = n;
+}
+refreshActive();
+
+/* ---- état initial des compteurs ---- */
+document.getElementById('m-meteo').textContent = D.meteo.length;
+document.getElementById('m-charging').textContent = D.charging.length;
+</script>
+</body>
+</html>
