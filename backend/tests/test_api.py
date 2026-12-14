@@ -44,6 +44,21 @@ def _seed(client: TestClient, feed_id: str, collection: dict[str, Any]) -> None:
     client.portal.call(seed)
 
 
+def test_home_page_renders_the_layer_table(client: TestClient) -> None:
+    """La page d'accueil est la seule vue HTML : elle doit lister les couches."""
+    response = client.get("/")
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/html")
+    assert "meteo.stations" in response.text
+    assert "mobilite.charging" in response.text
+    assert "/docs" in response.text
+
+
+def test_home_page_hides_mockup_link_when_not_configured(client: TestClient) -> None:
+    """Aucune URL de maquette en dur : le lien n'apparaît que si configuré."""
+    assert "Maquette" not in client.get("/").text
+
+
 def test_health_answers_without_cache(client: TestClient) -> None:
     response = client.get("/api/health")
     assert response.status_code == 200

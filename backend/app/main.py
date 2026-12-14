@@ -8,6 +8,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+from app.api.index import router as index_router
 from app.api.routes import router
 from app.cache import Cache, MemoryCache, RedisCache
 from app.config import Settings, get_settings
@@ -50,6 +51,7 @@ def build_app(settings: Settings | None = None, *, memory: bool = False) -> Fast
         description="Agrégateur de données publiques suisses — API",
         lifespan=lifespan,
     )
+    app.include_router(index_router)
     app.include_router(router)
     return app
 

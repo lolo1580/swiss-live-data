@@ -42,6 +42,8 @@ class Settings(BaseSettings):
     )
 
     # --- divers ---
+    #: URL de la maquette statique, affichée sur la page d'accueil si renseignée.
+    mockup_url: str = ""
     log_level: str = "INFO"
 
     @property
